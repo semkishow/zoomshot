@@ -1,3 +1,4 @@
 nob
 zoomshot
 compile_commands.json
+*.o

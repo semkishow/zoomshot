@@ -14,7 +14,7 @@
 - [x] Laser pointer tool
 - [x] Color picker tool
 - [x] Undo/redo
-- [ ] Toolbar
 - [x] Improve screenshot speed
 - [ ] Resize selection
 - [ ] Save last selection
+- [x] Shift lines drawing

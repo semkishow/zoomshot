@@ -235,20 +235,27 @@ static bool process_input(State* state)
         switch (state->tool)
         {
         case Tool_Select:
-            switch (state->select_state)
+            if (IsKeyDown(KEY_LEFT_SHIFT))
             {
-            case Select_State_Resize:
-                state->selection.width = mouse_world_pos.x - state->selection.x;
-                state->selection.height = mouse_world_pos.y - state->selection.y;
-                break;
-            case Select_State_Move:
-            {
-                Vector2 delta = Vector2Subtract(
-                    mouse_world_pos, GetScreenToWorld2D(state->last_mouse_pos, state->camera));
-                state->selection.x += delta.x;
-                state->selection.y += delta.y;
+                move_tool(state);
             }
-            break;
+            else
+            {
+                switch (state->select_state)
+                {
+                case Select_State_Resize:
+                    state->selection.width = mouse_world_pos.x - state->selection.x;
+                    state->selection.height = mouse_world_pos.y - state->selection.y;
+                    break;
+                case Select_State_Move:
+                {
+                    Vector2 delta = Vector2Subtract(
+                        mouse_world_pos, GetScreenToWorld2D(state->last_mouse_pos, state->camera));
+                    state->selection.x += delta.x;
+                    state->selection.y += delta.y;
+                }
+                break;
+                }
             }
             break;
         case Tool_Move:

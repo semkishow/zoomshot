@@ -15,6 +15,4 @@
 - [x] Color picker tool
 - [x] Undo/redo
 - [x] Improve screenshot speed
-- [ ] Resize selection
-- [ ] Save last selection
 - [x] Shift lines drawing

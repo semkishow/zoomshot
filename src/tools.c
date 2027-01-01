@@ -498,3 +498,56 @@ bool number_tool(State* state, Color color, bool overlay)
 
     return true;
 }
+
+bool grid_tool(State* state, Color color)
+{
+    CHECK_NULL(state);
+
+    Vector2 mouse_pos = GetMousePosition();
+    Vector2 mouse_world_pos = GetScreenToWorld2D(mouse_pos, state->camera);
+
+    BeginTextureMode(state->overlay);
+
+    Rectangle rec = {
+        state->tool_start.x,
+        state->tool_start.y,
+        mouse_world_pos.x - state->tool_start.x,
+        mouse_world_pos.y - state->tool_start.y,
+    };
+    rec = fix_rec(rec);
+    if (IsKeyDown(KEY_LEFT_SHIFT))
+    {
+        if (IsKeyDown(KEY_LEFT_CONTROL))
+        {
+            rec.width /= (float)state->grid_cols;
+            rec.height /= (float)state->grid_rows;
+        }
+        rec.width = fmaxf(rec.width, rec.height);
+        rec.height = fmaxf(rec.width, rec.height);
+        if (IsKeyDown(KEY_LEFT_CONTROL))
+        {
+            rec.width *= (float)state->grid_cols;
+            rec.height *= (float)state->grid_rows;
+        }
+    }
+    for (int y = 0; y < state->grid_rows; y++)
+    {
+        for (int x = 0; x < state->grid_cols; x++)
+        {
+            Rectangle draw_rec = rec;
+            draw_rec.width /= (float)state->grid_cols;
+            draw_rec.height /= (float)state->grid_rows;
+            draw_rec.x +=
+                draw_rec.width * (float)x - state->tool_thickness / (float)state->grid_cols;
+            draw_rec.y +=
+                draw_rec.height * (float)y - state->tool_thickness / (float)state->grid_rows;
+            draw_rec.width += state->tool_thickness / (float)state->grid_cols;
+            draw_rec.height += state->tool_thickness / (float)state->grid_rows;
+            DrawRectangleLinesEx(draw_rec, state->tool_thickness, color);
+        }
+    }
+
+    EndTextureMode();
+
+    return true;
+}

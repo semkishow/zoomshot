@@ -30,6 +30,7 @@ typedef enum
     Tool_Arrow,
     Tool_Bucket,
     Tool_Number,
+    Tool_Grid,
 } Tool;
 
 typedef enum
@@ -66,6 +67,8 @@ typedef struct
     size_t pixelate_seed;
     float color_picker_timer;
     int number;
+    int grid_rows;
+    int grid_cols;
 
     RenderTexture2D canvas;
     RenderTexture2D overlay;

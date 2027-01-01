@@ -58,6 +58,7 @@
 #define ARROW_TOOL_KEY              KEY_A
 #define BUCKET_TOOL_KEY             KEY_B
 #define NUMBER_TOOL_KEY             KEY_N
+#define GRID_TOOL_KEY               KEY_G
 #define DECREASE_TOOL_THICKNESS_KEY KEY_LEFT_BRACKET
 #define INCREASE_TOOL_THICKNESS_KEY KEY_RIGHT_BRACKET
 #define NUMBER_DECREASE_KEY         KEY_MINUS

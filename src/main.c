@@ -89,6 +89,8 @@ static const char* get_tool_string(Tool tool)
         return "bucket";
     case Tool_Number:
         return "number";
+    case Tool_Grid:
+        return "grid";
     }
     return "";
 }
@@ -142,6 +144,8 @@ static State state_new()
     screenshot_mode(&state);
     state.info_overlay_timer = 0;
     state.number = 1;
+    state.grid_rows = 2;
+    state.grid_cols = 2;
     return state;
 }
 
@@ -199,7 +203,10 @@ static bool process_input(State* state)
     Vector2 mouse_world_pos = GetScreenToWorld2D(mouse_pos, state->camera);
 
     float wheel = GetMouseWheelMove();
-    if (wheel != 0.0F) zoom_tool(state);
+    if (state->tool != Tool_Grid || !IsKeyDown(KEY_LEFT_CONTROL))
+    {
+        if (wheel != 0.0F) zoom_tool(state);
+    }
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))
     {
@@ -292,6 +299,9 @@ static bool process_input(State* state)
         case Tool_Number:
             number_tool(state, color, false);
             break;
+        case Tool_Grid:
+            grid_tool(state, color);
+            break;
         }
     }
 
@@ -348,6 +358,25 @@ static bool process_input(State* state)
             *tool_color = PALETTE[*palette_idx];
             *palette_timer = POPUP_DURATION;
         }
+        if (state->tool == Tool_Grid)
+        {
+            if (IsKeyDown(KEY_LEFT_ALT))
+            {
+                if (wheel > 0)
+                    state->grid_rows++;
+                else if (wheel < 0)
+                    state->grid_rows--;
+                if (state->grid_rows < 1) state->grid_rows = 1;
+            }
+            else
+            {
+                if (wheel > 0)
+                    state->grid_cols++;
+                else if (wheel < 0)
+                    state->grid_cols--;
+                if (state->grid_cols < 1) state->grid_cols = 1;
+            }
+        }
     }
     else
     {
@@ -359,6 +388,8 @@ static bool process_input(State* state)
             state->number_font_size = DEFAULT_NUMBER_FONT_SIZE;
             state->tool_resize_timer = POPUP_DURATION;
             state->number = 1;
+            state->grid_rows = 2;
+            state->grid_cols = 2;
         }
         if (IsKeyPressed(SCREENSHOT_MODE_KEY))
         {
@@ -389,6 +420,7 @@ static bool process_input(State* state)
         if (IsKeyPressed(ARROW_TOOL_KEY)) change_tool(state, Tool_Arrow);
         if (IsKeyPressed(BUCKET_TOOL_KEY)) change_tool(state, Tool_Bucket);
         if (IsKeyPressed(NUMBER_TOOL_KEY)) change_tool(state, Tool_Number);
+        if (IsKeyPressed(GRID_TOOL_KEY)) change_tool(state, Tool_Grid);
         if (IsKeyDown(DECREASE_TOOL_THICKNESS_KEY))
         {
             if (state->tool == Tool_Number)

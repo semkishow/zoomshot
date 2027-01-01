@@ -23,5 +23,6 @@ bool line_tool(State* state, Color color);
 bool arrow_tool(State* state, Color color);
 bool bucket_tool(State* state, Color color);
 bool number_tool(State* state, Color color, bool overlay);
+bool grid_tool(State* state, Color color);
 
 #endif // TOOLS_H_

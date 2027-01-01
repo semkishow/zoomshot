@@ -29,6 +29,7 @@ typedef enum
     Tool_Line,
     Tool_Arrow,
     Tool_Bucket,
+    Tool_Number,
 } Tool;
 
 typedef enum
@@ -48,6 +49,7 @@ typedef struct
     Mode mode;
     Camera2D camera;
     Vector2 last_mouse_pos;
+    float tool_resize_timer;
     int palette_idx;
     float palette_timer;
     int palette_idx2;
@@ -56,13 +58,14 @@ typedef struct
     float info_overlay_timer;
     Vector2 tool_start;
     float tool_thickness;
+    float number_font_size;
     Color tool_color;
     Color tool_color2;
     Rectangle selection;
     Select_State select_state;
     size_t pixelate_seed;
     float color_picker_timer;
-    float tool_resize_timer;
+    int number;
 
     RenderTexture2D canvas;
     RenderTexture2D overlay;

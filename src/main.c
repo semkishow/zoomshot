@@ -61,46 +61,34 @@ static const char* get_tool_string(Tool tool)
     {
     case Tool_Select:
         return "select";
-        break;
     case Tool_Move:
         return "move";
-        break;
     case Tool_Pencil:
         return "pencil";
-        break;
     case Tool_Eraser:
         return "eraser";
-        break;
     case Tool_Rectangle:
         return "rectangle";
-        break;
     case Tool_Frame:
         return "frame";
-        break;
     case Tool_Ellipse:
         return "ellipse";
-        break;
     case Tool_Disc:
         return "disc";
-        break;
     case Tool_Laser_Pointer:
         return "laser pointer";
-        break;
     case Tool_Pixelate:
         return "pixelate";
-        break;
     case Tool_Color_Picker:
         return "color picker";
-        break;
     case Tool_Line:
         return "line";
-        break;
     case Tool_Arrow:
         return "arrow";
-        break;
     case Tool_Bucket:
         return "bucket";
-        break;
+    case Tool_Number:
+        return "number";
     }
     return "";
 }
@@ -147,11 +135,13 @@ static State state_new()
     state.palette_idx = DEFAULT_PALETTE_COLOR_IDX;
     state.palette_idx2 = DEFAULT_PALETTE_COLOR_IDX2;
     state.tool_thickness = INITIAL_THICKNESS;
+    state.number_font_size = DEFAULT_NUMBER_FONT_SIZE;
     state.tool_color = PALETTE[state.palette_idx];
     state.tool_color2 = PALETTE[state.palette_idx2];
     state.pixelate_seed = time(0);
     screenshot_mode(&state);
     state.info_overlay_timer = 0;
+    state.number = 1;
     return state;
 }
 
@@ -197,6 +187,8 @@ static bool process_input(State* state)
                        (Vector2){0, 0}, WHITE);
         EndTextureMode();
         save_action(state);
+
+        if (state->tool == Tool_Number && !IsKeyDown(KEY_LEFT_SHIFT)) state->number++;
     }
 
     BeginTextureMode(state->overlay);
@@ -297,6 +289,9 @@ static bool process_input(State* state)
         case Tool_Bucket:
             bucket_tool(state, color);
             break;
+        case Tool_Number:
+            number_tool(state, color, false);
+            break;
         }
     }
 
@@ -361,7 +356,9 @@ static bool process_input(State* state)
             reset_camera(state);
             state->camera.zoom = 1.0F;
             state->tool_thickness = INITIAL_THICKNESS;
+            state->number_font_size = DEFAULT_NUMBER_FONT_SIZE;
             state->tool_resize_timer = POPUP_DURATION;
+            state->number = 1;
         }
         if (IsKeyPressed(SCREENSHOT_MODE_KEY))
         {
@@ -391,18 +388,39 @@ static bool process_input(State* state)
         if (IsKeyPressed(LINE_TOOL_KEY)) change_tool(state, Tool_Line);
         if (IsKeyPressed(ARROW_TOOL_KEY)) change_tool(state, Tool_Arrow);
         if (IsKeyPressed(BUCKET_TOOL_KEY)) change_tool(state, Tool_Bucket);
+        if (IsKeyPressed(NUMBER_TOOL_KEY)) change_tool(state, Tool_Number);
         if (IsKeyDown(DECREASE_TOOL_THICKNESS_KEY))
         {
-            state->tool_thickness -= THICKNESS_SPEED * GetFrameTime();
-            state->tool_thickness = fmaxf(0, state->tool_thickness);
-            state->tool_resize_timer = POPUP_DURATION;
+            if (state->tool == Tool_Number)
+            {
+                state->number_font_size -= NUMBER_FONT_SIZE_SPEED * GetFrameTime();
+                state->number_font_size = fmaxf(MIN_NUMBER_FONT_SIZE, state->number_font_size);
+                state->tool_resize_timer = POPUP_DURATION;
+            }
+            else
+            {
+                state->tool_thickness -= THICKNESS_SPEED * GetFrameTime();
+                state->tool_thickness = fmaxf(MIN_THICKNESS, state->tool_thickness);
+                state->tool_resize_timer = POPUP_DURATION;
+            }
         }
         if (IsKeyDown(INCREASE_TOOL_THICKNESS_KEY))
         {
-            state->tool_thickness += THICKNESS_SPEED * GetFrameTime();
-            state->tool_thickness = fminf(MAX_THICKNESS, state->tool_thickness);
-            state->tool_resize_timer = POPUP_DURATION;
+            if (state->tool == Tool_Number)
+            {
+                state->number_font_size += NUMBER_FONT_SIZE_SPEED * GetFrameTime();
+                state->number_font_size = fminf(MAX_NUMBER_FONT_SIZE, state->number_font_size);
+                state->tool_resize_timer = POPUP_DURATION;
+            }
+            else
+            {
+                state->tool_thickness += THICKNESS_SPEED * GetFrameTime();
+                state->tool_thickness = fminf(MAX_THICKNESS, state->tool_thickness);
+                state->tool_resize_timer = POPUP_DURATION;
+            }
         }
+        if (IsKeyPressed(NUMBER_DECREASE_KEY)) state->number--;
+        if (IsKeyPressed(NUMBER_INCREASE_KEY)) state->number++;
         if (state->mode == Mode_Screenshot && IsKeyPressed(ACCEPT_KEY))
         {
             Image screenshot = take_screenshot(state);
@@ -586,6 +604,8 @@ int main(int argc, char* argv[])
                        },
                        (Vector2){0, 0}, WHITE);
 
+        if (state.tool == Tool_Number) number_tool(&state, state.tool_color, true);
+
         EndMode2D();
 
         process_input(&state);
@@ -667,12 +687,23 @@ int main(int argc, char* argv[])
 
         if (state.tool_resize_timer > 0)
         {
-            BeginMode2D(state.camera);
-            DrawCircleLinesV(mouse_world_pos, state.tool_thickness / 2, state.tool_color);
-            EndMode2D();
+            if (state.tool != Tool_Number)
+            {
+                BeginMode2D(state.camera);
+                DrawCircleLinesV(mouse_world_pos, state.tool_thickness / 2, state.tool_color);
+                EndMode2D();
+            }
 
-            const char* label = TextFormat("Tool thickness: %.1f", state.tool_thickness);
-            DrawText(label, 0, 0, FONT_SIZE, WHITE);
+            if (state.tool == Tool_Number)
+            {
+                const char* label = TextFormat("Font size: %.1f", state.number_font_size);
+                DrawText(label, 0, 0, FONT_SIZE, WHITE);
+            }
+            else
+            {
+                const char* label = TextFormat("Tool thickness: %.1f", state.tool_thickness);
+                DrawText(label, 0, 0, FONT_SIZE, WHITE);
+            }
 
             state.tool_resize_timer -= fminf(MAX_TIMER_STEP, GetFrameTime());
         }

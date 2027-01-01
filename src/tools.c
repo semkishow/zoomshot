@@ -477,3 +477,22 @@ bool bucket_tool(State* state, Color color)
 
     return true;
 }
+
+bool number_tool(State* state, Color color, bool overlay)
+{
+    CHECK_NULL(state);
+
+    Vector2 mouse_pos = GetMousePosition();
+    Vector2 current_world_mouse = GetScreenToWorld2D(mouse_pos, state->camera);
+
+    const char* label = TextFormat("%d", state->number);
+    int width = MeasureText(label, (int)state->number_font_size);
+
+    if (!overlay) BeginTextureMode(state->overlay);
+    DrawText(label, (int)(current_world_mouse.x - (float)width / 2),
+             (int)(current_world_mouse.y - state->number_font_size / 2),
+             (int)state->number_font_size, color);
+    if (!overlay) EndTextureMode();
+
+    return true;
+}

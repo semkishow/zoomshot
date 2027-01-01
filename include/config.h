@@ -17,9 +17,13 @@
 #define DEFAULT_PALETTE_COLOR_IDX  2
 #define DEFAULT_PALETTE_COLOR_IDX2 1
 #define INITIAL_THICKNESS          3
+#define DEFAULT_NUMBER_FONT_SIZE   48
 #define THICKNESS_SPEED            10
+#define NUMBER_FONT_SIZE_SPEED     20
 #define MIN_THICKNESS              1
 #define MAX_THICKNESS              100
+#define MIN_NUMBER_FONT_SIZE       1
+#define MAX_NUMBER_FONT_SIZE       1024
 #define FONT_SIZE                  30
 #define PADDING                    7
 #define POPUP_DURATION             1
@@ -53,8 +57,11 @@
 #define LINE_TOOL_KEY               KEY_L
 #define ARROW_TOOL_KEY              KEY_A
 #define BUCKET_TOOL_KEY             KEY_B
+#define NUMBER_TOOL_KEY             KEY_N
 #define DECREASE_TOOL_THICKNESS_KEY KEY_LEFT_BRACKET
 #define INCREASE_TOOL_THICKNESS_KEY KEY_RIGHT_BRACKET
+#define NUMBER_DECREASE_KEY         KEY_MINUS
+#define NUMBER_INCREASE_KEY         KEY_EQUAL
 #define ACCEPT_KEY                  KEY_ENTER
 #define REJECT_KEY                  KEY_ESCAPE
 

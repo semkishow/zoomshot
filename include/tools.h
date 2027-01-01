@@ -2,6 +2,7 @@
 #define TOOLS_H_
 
 #include "zoomshot.h"
+#include <raylib.h>
 
 bool save_action(State* state);
 bool undo(State* state);
@@ -21,5 +22,6 @@ bool color_picker_tool(State* state);
 bool line_tool(State* state, Color color);
 bool arrow_tool(State* state, Color color);
 bool bucket_tool(State* state, Color color);
+bool number_tool(State* state, Color color, bool overlay);
 
 #endif // TOOLS_H_

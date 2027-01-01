@@ -488,6 +488,8 @@ bool number_tool(State* state, Color color, bool overlay)
     const char* label = TextFormat("%d", state->number);
     int width = MeasureText(label, (int)state->number_font_size);
 
+    if (overlay && IsKeyDown(KEY_LEFT_SHIFT)) color.a /= 2;
+
     if (!overlay) BeginTextureMode(state->overlay);
     DrawText(label, (int)(current_world_mouse.x - (float)width / 2),
              (int)(current_world_mouse.y - state->number_font_size / 2),

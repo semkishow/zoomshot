@@ -702,7 +702,7 @@ int main(int argc, char* argv[])
             }
             else
             {
-                label = TextFormat("#%06x", ColorToInt(state.tool_color));
+                label = TextFormat("#%08x", ColorToInt(state.tool_color));
             }
             Rectangle copy_button = {0, 0, 0, FONT_SIZE};
             copy_button.width = (float)MeasureText(label, (int)copy_button.height);
